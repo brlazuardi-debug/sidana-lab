@@ -1,0 +1,9 @@
+# internal-ledger: layanan internal yang HANYA bisa dijangkau dari jaringan
+# sec-net (tidak dipublikasikan ke host). Mewakili sistem internal yang
+# harus dilindungi dari SSRF (Pertemuan 10).
+FROM docker.io/library/php:8.3-cli-alpine
+COPY index.php /srv/ledger/index.php
+USER nobody
+WORKDIR /srv/ledger
+EXPOSE 8080
+CMD ["php", "-S", "0.0.0.0:8080", "index.php"]

@@ -1,0 +1,4 @@
+.DS_Store
+/dist/*.tar
+/sidana-lab-paket-*.tar.gz
+/sidana-laravel/src/storage/framework/views/*.php

@@ -1,0 +1,47 @@
+#!/bin/sh
+# Utilitas praktikum. Pakai dari host:  podman exec -it sidana-laravel lab <perintah>
+cd /app || exit 1
+
+case "$1" in
+  reset)
+    echo "[lab] Mengembalikan database & lampiran ke kondisi awal ..."
+    php artisan migrate:fresh --seed --force --no-interaction
+    php artisan cache:clear >/dev/null 2>&1 || true
+    echo "[lab] Selesai."
+    ;;
+  test)
+    shift
+    # Test memakai database in-memory, jadi data praktikum tidak tersentuh.
+    php artisan test "$@"
+    ;;
+  test-p9)  php artisan test --filter=P09 ;;
+  test-p10) php artisan test --filter=P10 ;;
+  test-p11) php artisan test --filter=P11 ;;
+  test-p12) php artisan test --filter=P12 ;;
+  log)
+    tail -n "${2:-50}" storage/logs/laravel.log 2>/dev/null || echo "(log kosong)"
+    ;;
+  akun)
+    cat <<'TXT'
+Akun latihan (password semua: Sidana2026)
+  budi@sidana.test         mahasiswa   HIMA-IF    PIN 246810
+  andi@sidana.test         mahasiswa   HIMA-IF
+  siti@sidana.test         mahasiswa   UKM-ROBOT  PIN 135790
+  dewi@sidana.test         mahasiswa   BEM
+  rizky@sidana.test        mahasiswa   UKM-SENI
+  verifikator@sidana.test  verifikator
+  keuangan@sidana.test     keuangan
+  admin@sidana.test        admin
+TXT
+    ;;
+  *)
+    cat <<'TXT'
+Perintah lab:
+  lab reset              Kembalikan database & lampiran ke kondisi awal
+  lab test [opsi]        Jalankan seluruh test keamanan (43 test)
+  lab test-p9 ... p12    Jalankan test untuk satu pertemuan
+  lab log [n]            Tampilkan n baris terakhir storage/logs/laravel.log
+  lab akun               Daftar akun latihan
+TXT
+    ;;
+esac

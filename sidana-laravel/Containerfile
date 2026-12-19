@@ -1,0 +1,39 @@
+# SiDana-Kampus (versi aman) — image aplikasi Laravel untuk praktikum.
+# Build: podman build -t localhost/sidana-laravel:1.0 .
+FROM docker.io/library/php:8.3-cli-alpine
+
+LABEL org.opencontainers.image.title="sidana-laravel" \
+      org.opencontainers.image.description="SiDana-Kampus versi aman - praktikum Keamanan Siber Perangkat Lunak P9-P12"
+
+# [KEAMANAN] Konfigurasi PHP produksi + pengerasan tambahan.
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+ && { \
+      echo 'expose_php = Off'; \
+      echo 'display_errors = Off'; \
+      echo 'log_errors = On'; \
+      echo 'allow_url_fopen = Off'; \
+      echo 'allow_url_include = Off'; \
+      echo 'upload_max_filesize = 6M'; \
+      echo 'post_max_size = 8M'; \
+      echo 'memory_limit = 256M'; \
+      echo 'session.cookie_httponly = 1'; \
+    } > "$PHP_INI_DIR/conf.d/zz-sidana.ini" \
+ && addgroup -g 1000 sidana && adduser -D -u 1000 -G sidana -h /home/sidana sidana
+
+COPY docker/entrypoint.sh /usr/local/bin/sidana-entrypoint
+COPY docker/lab /usr/local/bin/lab
+COPY --chown=sidana:sidana src/ /app/
+
+RUN chmod 755 /usr/local/bin/sidana-entrypoint /usr/local/bin/lab \
+ && rm -f /app/.env /app/database/database.sqlite*
+
+# [KEAMANAN] Aplikasi berjalan sebagai user biasa (bukan root).
+USER sidana
+WORKDIR /app
+
+# Jumlah worker PHP built-in server. WAJIB > 1 agar request diproses
+# bersamaan (realistis untuk menguji race condition di P11).
+ENV PHP_CLI_SERVER_WORKERS=8
+
+EXPOSE 8000
+ENTRYPOINT ["sidana-entrypoint"]

@@ -1,0 +1,9 @@
+src/.env
+src/database/*.sqlite*
+src/storage/logs/*
+src/storage/framework/cache/data/*
+src/storage/framework/sessions/*
+src/storage/framework/views/*
+src/storage/app/private/*
+src/node_modules
+src/.phpunit.result.cache
